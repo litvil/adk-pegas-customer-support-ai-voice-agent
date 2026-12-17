@@ -1,0 +1,13 @@
+.env
+**/.env
+.adk/
+**/.adk/
+.idea/
+**/__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.DS_Store
+.worktrees/
+**/logs/

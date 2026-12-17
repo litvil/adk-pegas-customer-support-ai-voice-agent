@@ -1,0 +1,126 @@
+# Pegas Bank Agents & Intents Registry
+# Single source of truth for sub-agents, builders, initial state keys,
+# supported caller intents (1-to-many per agent), task classes, and priorities.
+
+agents:
+  - name: language_agent
+    role: gate
+    gate_type: language
+    builder: pegas_agent.agents.language_agent:build_language_agent
+    orchestrator_sub_agent: true
+    enabled: true
+    intents:
+      - id: language
+        task_class: gate
+        priority: 0
+        user_intent: false
+        description: Mandatory language selection (en, fr-CA, ru)
+
+  - name: intent_analyzer_agent
+    role: intake
+    builder: pegas_agent.agents.intent_analyzer_agent:build_intent_analyzer_agent
+    orchestrator_sub_agent: true
+    enabled: true
+    intents: []
+
+  - name: task_planner_agent
+    role: planner
+    builder: pegas_agent.agents.task_planner_agent:build_task_planner_agent
+    orchestrator_sub_agent: false
+    enabled: true
+    intents: []
+
+  - name: knowledge_agent
+    role: specialist
+    builder: pegas_agent.agents.knowledge_agent:build_knowledge_agent
+    orchestrator_sub_agent: true
+    enabled: true
+    intents:
+      - id: general_knowledge
+        title: General Pegas Bank Information
+        task_class: unrestricted
+        priority: 10
+        user_intent: true
+        description: >-
+          questions about Pegas Bank products, rates, credit cards, mortgages,
+          GICs, branch locations, working hours, Interac e-Transfer limits,
+          or ATM fees.
+        catalog_bullets:
+          - >-
+            Bank products: Everyday Chequing, High-Interest Savings, Cashback
+            Visa, Horizon World Elite Mastercard, Fixed & Variable Mortgages,
+            Personal Lines of Credit, GICs, TFSA, and RRSP accounts.
+          - >-
+            Interest rates, card fees, branch locations (#101 Toronto Downtown,
+            #202 Montreal Peel, #303 North York Centre), and working hours.
+          - >-
+            Interac e-Transfer limits ($3,000 per transfer, $10,000 per day)
+            and ATM fees (Pegas ATMs free, other Canadian bank ATMs $2.00,
+            international ATMs $5.00).
+
+  - name: mfa_agent
+    role: gate
+    gate_type: mfa
+    builder: pegas_agent.agents.mfa_agent:build_mfa_agent
+    orchestrator_sub_agent: true
+    enabled: true
+    initial_state:
+      mfa_phase: IDENTIFICATION
+      collected_pii:
+        dob: null
+        phone: null
+        postal_code: null
+      otp_channel: null
+      otp_destination: null
+      otp_attempts: 0
+    intents:
+      - id: mfa
+        task_class: gate
+        priority: 20
+        user_intent: false
+        description: Auto-injected 2-step MFA before restricted tasks
+
+  - name: profile_agent
+    role: specialist
+    builder: pegas_agent.agents.profile_agent:build_profile_agent
+    orchestrator_sub_agent: true
+    enabled: true
+    intents:
+      - id: profile_information
+        title: Personal Profile & Account Information
+        task_class: restricted
+        priority: 30
+        user_intent: true
+        description: >-
+          requests to view personal profile details, membership tier, contact
+          info, or chequing/savings/card balances.
+        catalog_bullets:
+          - >-
+            Customer profile details (full name, email, phone, postal code,
+            membership tier, home branch) and account/credit card balances.
+
+  - name: booking_agent
+    role: specialist
+    builder: pegas_agent.agents.booking_agent:build_booking_agent
+    orchestrator_sub_agent: true
+    enabled: true
+    initial_state:
+      booking_phase: IDLE
+      booking_draft:
+        branch_number: null
+        date: null
+        time: null
+      last_appointment: null
+    intents:
+      - id: book_appointment
+        title: Branch Appointment Booking
+        task_class: restricted
+        priority: 31
+        user_intent: true
+        description: >-
+          requests to book or schedule a visit/appointment at a Pegas Bank
+          branch.
+        catalog_bullets:
+          - >-
+            Book an in-person appointment at a Pegas Bank branch for a specific date and time using the customer's profile
+            full name.

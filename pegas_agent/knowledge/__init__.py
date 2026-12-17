@@ -1,0 +1,1 @@
+"""Pegas Bank public knowledge corpus and retrieval helpers."""

@@ -1,0 +1,37 @@
+# Never copy any .env or local secret files into the Docker build context.
+.env
+**/.env
+.env.*
+**/.env.*
+
+# Git, IDE, and local tool caches.
+.git
+.gitignore
+.idea
+.vscode
+.pytest_cache
+.ruff_cache
+.superpowers
+.worktrees
+.adk
+**/.adk
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+
+# Local virtualenvs and runtime logs.
+.venv
+venv
+logs
+**/logs
+
+# Files not required by the runtime image.
+main_text.py
+tests
+docs
+README.md
+docker-compose.yml
+Dockerfile*

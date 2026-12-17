@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pegas Bank Live Voice &amp; Text Support</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <div class="brand">
+          <h1>Pegas Bank Customer Support</h1>
+          <p class="sub">
+            Google ADK · Gemini 3.8 Live (<code>gemini-3.8-live</code>) · EN / FR-CA / RU
+          </p>
+        </div>
+        <div class="topbar-meta" aria-label="Demo capabilities">
+          <span class="meta-pill">Live Voice &amp; Barge-In</span>
+          <span class="meta-pill">10-Doc Qdrant RAG</span>
+          <span class="meta-pill">2-Step MFA &amp; Booking</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- Left Column: Live Voice/Text Call Console -->
+        <section class="console-col" aria-label="Live call console">
+          <div class="panel-surface console-card">
+            <div class="console-header">
+              <span class="section-kicker">Live Call Console</span>
+              <div id="active-agent" class="badge">
+                Active agent: pegas_orchestrator
+              </div>
+            </div>
+
+            <div class="pipeline-wrap" aria-label="Live agent routing pipeline">
+              <div class="pipeline-header">
+                <span>Live Agent Pipeline</span>
+                <span class="pipeline-legend">
+                  <span class="legend-item">
+                    <span class="legend-dot active"></span>Active
+                  </span>
+                  <span class="legend-item">
+                    <span class="legend-dot visited"></span>Visited
+                  </span>
+                </span>
+              </div>
+              <div id="agent-pipeline" class="agent-pipeline"></div>
+            </div>
+
+            <div class="call-stage">
+              <button id="talk" type="button">Start call</button>
+              <div id="status">
+                Click to start a live voice call or send a text message below.
+              </div>
+            </div>
+
+            <div id="captions" aria-live="polite"></div>
+
+            <form id="text-form">
+              <input
+                id="text-input"
+                type="text"
+                placeholder="Type a message over the Live WebSocket (e.g., English)..."
+                autocomplete="off"
+              />
+              <button id="send-btn" type="submit">Send</button>
+            </form>
+          </div>
+
+          <aside class="panel-surface quick-ref" aria-label="Quick MFA reference">
+            <div class="quick-ref-head">
+              <span class="quick-ref-title">Quick MFA &amp; Branch Cheat Sheet</span>
+              <span class="otp-pill">Mock OTP: 123456</span>
+            </div>
+            <div class="quick-ref-list">
+              <div class="quick-ref-row">
+                <strong>Alex Rivard</strong> (Premier Gold):
+                DOB <code>1988-05-12</code> · Phone <code>+1 416-555-0100</code> · Postal <code>M5V 2T6</code>
+              </div>
+              <div class="quick-ref-row">
+                <strong>Sam Nguyen</strong> (Classic Silver):
+                DOB <code>1992-11-23</code> · Phone <code>+1 514-555-0199</code> · Postal <code>H2X 1Y4</code>
+              </div>
+            </div>
+            <div class="quick-ref-branches">
+              <strong>Branches:</strong>
+              <code>#101</code> Downtown Toronto ·
+              <code>#202</code> Montreal Peel ·
+              <code>#303</code> North York Centre
+            </div>
+          </aside>
+        </section>
+
+        <!-- Right Column: Tabbed Demo Guide -->
+        <section class="panel-surface guide-card" aria-label="Demo guide">
+          <div class="guide-tabs" role="tablist" aria-label="Demo reference tabs">
+            <button
+              id="tab-scenarios"
+              class="tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-scenarios"
+            >
+              Scenarios <span class="tab-count">6</span>
+            </button>
+            <button
+              id="tab-kb"
+              class="tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-kb"
+              tabindex="-1"
+            >
+              Knowledge Base <span class="tab-count">10</span>
+            </button>
+            <button
+              id="tab-testdata"
+              class="tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-testdata"
+              tabindex="-1"
+            >
+              Test Data
+            </button>
+          </div>
+
+          <!-- Tab 1: Voice Demo Scenarios -->
+          <div
+            id="panel-scenarios"
+            class="tab-panel"
+            role="tabpanel"
+            aria-labelledby="tab-scenarios"
+          >
+            <div class="panel-intro">
+              <div>
+                <h2>Voice Demonstration Scenarios</h2>
+                <p>
+                  Read the highlighted prompts aloud during a live call and follow the expected
+                  agent handoffs in the pipeline strip.
+                </p>
+              </div>
+              <button
+                id="toggle-scenarios-btn"
+                class="subtle-action-btn"
+                type="button"
+              >
+                Expand all
+              </button>
+            </div>
+            <div id="scenarios-list" class="scenarios-list"></div>
+          </div>
+
+          <!-- Tab 2: Available Knowledge Base -->
+          <div
+            id="panel-kb"
+            class="tab-panel"
+            role="tabpanel"
+            aria-labelledby="tab-kb"
+            hidden
+          >
+            <div class="panel-intro">
+              <div>
+                <h2>Available Knowledge Base</h2>
+                <p>
+                  Summary of the 10 public Pegas Bank documents indexed in Qdrant so you know
+                  what to ask — expand any card to fact-check rates and limits.
+                </p>
+              </div>
+              <button
+                id="toggle-kb-btn"
+                class="subtle-action-btn"
+                type="button"
+              >
+                Expand facts
+              </button>
+            </div>
+            <div id="kb-categories" class="kb-categories"></div>
+            <div id="kb-out-of-scope" class="out-of-scope-box"></div>
+          </div>
+
+          <!-- Tab 3: Mock Test Data -->
+          <div
+            id="panel-testdata"
+            class="tab-panel"
+            role="tabpanel"
+            aria-labelledby="tab-testdata"
+            hidden
+          >
+            <div class="panel-intro">
+              <div>
+                <h2>Mock Profiles, OTP &amp; Branches</h2>
+                <p>
+                  Full reference for MFA verification, expected account balances, and in-person
+                  branch appointment booking.
+                </p>
+              </div>
+            </div>
+            <div id="testdata-sections" class="testdata-sections"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/demo-data.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
