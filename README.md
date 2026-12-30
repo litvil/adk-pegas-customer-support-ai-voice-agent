@@ -4,6 +4,10 @@ Multi-agent [Google ADK](https://google.github.io/adk-docs/) customer-support as
 
 A secondary ADK REST API + Dev Web UI (`main_text.py`) is also included for text debugging. Mock customers, branches, and a fixed OTP replace real banking and SMS backends.
 
+Live demo: [https://pegas-ai-cs.litv.ca/](https://pegas-ai-cs.litv.ca/)
+
+![Pegas Bank customer support voice and text console](docs/pegas-adk-voice-agent.png)
+
 ## Quickstart (Docker Compose)
 
 Docker Compose runs Qdrant, automatically syncs the Markdown knowledge base (`pegas_ingest`), and starts `pegas_agent`. All environment variables are declared directly in `docker-compose.yml` — no `.env` file is used.
